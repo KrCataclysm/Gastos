@@ -334,3 +334,25 @@ export const GLOSSARIO: { termo: string; definicao: string }[] = [
 export function totalPerguntas(aulas: readonly Aula[] = AULAS): number {
   return aulas.reduce((n, a) => n + a.quiz.length, 0);
 }
+
+export interface Cobertura { aula: string; itens: { label: string; to: string }[] }
+
+/** Mapa disciplina → app: onde cada aula vira funcionalidade. Rotas conferidas em tests/aulas.test.ts. */
+export const COBERTURA: Cobertura[] = [
+  { aula: "evolucao", itens: [{ label: "Check-up 5S das finanças", to: "/checkup" }] },
+  { aula: "conceitos", itens: [{ label: "Relatórios (medidas objetivas dos seus gastos)", to: "/relatorios" }] },
+  { aula: "estrategia", itens: [{ label: "Metas de longo prazo", to: "/metas" }, { label: "Relatório A3", to: "/ferramentas?ferramenta=a3" }] },
+  { aula: "parametros", itens: [{ label: "Glossário e testes da trilha", to: "/aulas?aba=glossario" }] },
+  { aula: "gurus", itens: [{ label: "Ciclo PDCA", to: "/ferramentas?ferramenta=pdca" }, { label: "Diagrama de Ishikawa", to: "/ferramentas?ferramenta=ishikawa" }] },
+  { aula: "basicas", itens: [{ label: "Pareto, histograma, dispersão e controle (Relatórios)", to: "/relatorios" }, { label: "Folha de verificação", to: "/ferramentas?ferramenta=folha" }, { label: "Fluxograma", to: "/ferramentas?ferramenta=flowchart" }] },
+  { aula: "gerenciais", itens: [{ label: "Diagrama de afinidades", to: "/ferramentas?ferramenta=afinidades" }, { label: "Diagrama de árvore", to: "/ferramentas?ferramenta=arvore" }, { label: "Matriz GUT", to: "/aulas?aba=calculadoras" }, { label: "Plano 5W2H", to: "/ferramentas?ferramenta=5w2h" }, { label: "Gráfico de Gantt (setas/PERT)", to: "/ferramentas?ferramenta=gantt" }] },
+  { aula: "seis-sigma", itens: [{ label: "Calculadora de nível sigma e DPMO", to: "/aulas?aba=calculadoras" }] },
+  { aula: "dmaic", itens: [{ label: "Projetos de melhoria", to: "/projetos" }, { label: "Roteiro DMAIC", to: "/ferramentas?ferramenta=dmaic" }] },
+  { aula: "definir", itens: [{ label: "Contrato de melhoria", to: "/ferramentas?ferramenta=contrato" }, { label: "SIPOC", to: "/ferramentas?ferramenta=sipoc" }, { label: "Árvore CTQ", to: "/ferramentas?ferramenta=ctq" }, { label: "Planilha RACI", to: "/ferramentas?ferramenta=raci" }] },
+  { aula: "medir", itens: [{ label: "Relatórios com seus dados reais", to: "/relatorios" }, { label: "Calculadora Cp e Cpk", to: "/aulas?aba=calculadoras" }] },
+  { aula: "analisar", itens: [{ label: "FMEA", to: "/aulas?aba=calculadoras" }, { label: "Ishikawa", to: "/ferramentas?ferramenta=ishikawa" }, { label: "Dispersão (Relatórios)", to: "/relatorios" }] },
+  { aula: "melhorar", itens: [{ label: "Plano 5W2H", to: "/ferramentas?ferramenta=5w2h" }, { label: "Kanban", to: "/ferramentas?ferramenta=kanban" }] },
+  { aula: "controlar", itens: [{ label: "OCAP e poka-yoke", to: "/ferramentas?ferramenta=ocap" }, { label: "Kanban (gestão visual)", to: "/ferramentas?ferramenta=kanban" }, { label: "MASP", to: "/ferramentas?ferramenta=masp" }] },
+  { aula: "5s", itens: [{ label: "Check-up 5S", to: "/checkup" }, { label: "Checklist 5S", to: "/ferramentas?ferramenta=5s" }] },
+  { aula: "servicos", itens: [{ label: "Calculadora SERVQUAL", to: "/aulas?aba=calculadoras" }, { label: "Matriz SWOT", to: "/ferramentas?ferramenta=swot" }, { label: "Kanban e Scrum (quadro)", to: "/ferramentas?ferramenta=kanban" }] },
+];
