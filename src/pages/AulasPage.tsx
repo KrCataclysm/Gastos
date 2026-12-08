@@ -3,14 +3,15 @@ import { Link, useSearchParams } from "react-router-dom";
 import { Check, ChevronDown } from "lucide-react";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ProgressBar } from "@/components/ui/ProgressBar";
-import { AULAS, GLOSSARIO, TRILHAS, type Aula, type AulaTrilha } from "@/lib/aulas";
+import { AULAS, COBERTURA, GLOSSARIO, TRILHAS, type Aula, type AulaTrilha } from "@/lib/aulas";
 import { gravarProgresso, lerProgresso, resumoProgresso, type Progresso } from "@/lib/progress";
 import { SERVQUAL_DIMENSIONS, capability, capabilityVerdict, dpmo, gut, rpn, servqualGaps, sigmaLevel, type ServqualDimension } from "@/lib/sixsigma";
 
-type Aba = "trilha" | "calculadoras" | "glossario";
+type Aba = "trilha" | "calculadoras" | "cobertura" | "glossario";
 const ABAS: { id: Aba; label: string }[] = [
   { id: "trilha", label: "Trilha" },
   { id: "calculadoras", label: "Calculadoras" },
+  { id: "cobertura", label: "Cobertura" },
   { id: "glossario", label: "Glossário" },
 ];
 
@@ -215,6 +216,28 @@ export function AulasPage() {
           <p className="text-muted" style={{ fontSize: 13 }}>Os valores iniciais são exemplos fictícios para demonstração. Nada aqui é gravado no banco.</p>
           <div className="grid grid--2"><SigmaCalc /><CapCalc /><FmeaCalc /><GutCalc /><ServqualCalc /></div>
         </>
+      )}
+
+      {aba === "cobertura" && (
+        <section className="card" aria-label="Cobertura da disciplina">
+          <p className="text-muted" style={{ fontSize: 13.5, marginBottom: 12 }}>Onde cada aula virou funcionalidade no app. {COBERTURA.reduce((n, c) => n + c.itens.length, 0)} pontos de contato em {COBERTURA.length} aulas.</p>
+          <div style={{ overflowX: "auto" }}>
+            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13.5 }}>
+              <thead><tr style={{ textAlign: "left" }}><th scope="col" style={{ padding: "6px 8px" }}>Aula</th><th scope="col" style={{ padding: "6px 8px" }}>No app</th></tr></thead>
+              <tbody>
+                {COBERTURA.map((c) => {
+                  const a = AULAS.find((x) => x.id === c.aula);
+                  return (
+                    <tr key={c.aula} style={{ borderTop: "1px solid var(--color-border)", verticalAlign: "top" }}>
+                      <th scope="row" style={{ padding: "8px", fontWeight: 600, whiteSpace: "nowrap" }}>{a ? `Aula ${a.numero} · ${a.titulo}` : c.aula}</th>
+                      <td style={{ padding: "8px", lineHeight: 1.9 }}>{c.itens.map((i, k) => <span key={i.label}>{k > 0 && " · "}<Link to={i.to}>{i.label}</Link></span>)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
       )}
 
       {aba === "glossario" && (

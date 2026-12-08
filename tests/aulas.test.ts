@@ -54,3 +54,23 @@ describe("progresso", () => {
     expect(r.pct).toBeCloseTo(1 / 3);
   });
 });
+
+import { COBERTURA } from "@/lib/aulas";
+describe("cobertura da disciplina", () => {
+  it("toda aula está mapeada para pelo menos uma funcionalidade", () => {
+    expect(COBERTURA.map((c) => c.aula).sort()).toEqual(AULAS.map((a) => a.id).sort());
+    for (const c of COBERTURA) expect(c.itens.length).toBeGreaterThanOrEqual(1);
+  });
+  it("links internos têm rota conhecida", () => {
+    const rotas = ["/checkup", "/relatorios", "/metas", "/projetos", "/ferramentas", "/aulas"];
+    for (const c of COBERTURA) for (const i of c.itens) expect(rotas.some((r) => i.to === r || i.to.startsWith(r + "?"))).toBe(true);
+  });
+  it("links de ferramentas apontam para ferramentas existentes", async () => {
+    const fs = await import("node:fs");
+    const src = fs.readFileSync("src/pages/ToolsPage.tsx", "utf8");
+    for (const c of COBERTURA) for (const i of c.itens) {
+      const m = i.to.match(/ferramenta=([\w-]+)/);
+      if (m) expect(src.includes(`id: "${m[1]}"`)).toBe(true);
+    }
+  });
+});
