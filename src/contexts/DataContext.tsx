@@ -28,6 +28,7 @@ import type {
 } from "@/types";
 import { DEFAULT_COLOR } from "@/lib/palette";
 import { emptyProjectData } from "@/lib/dmaic";
+import { buildBudgetRecord } from "@/lib/budgets";
 
 function nowIso() {
   return new Date().toISOString();
@@ -318,25 +319,22 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const saveBudget = useCallback(
     async (input: Draft<Budget>) => {
       if (!user || !spendingProfile) throw new Error("Sessão não carregada ainda.");
-      const id = input.id ?? newId();
-      const existing = budgets.find((b) => b.id === id);
-      const record: Budget = {
-        id,
-        user_id: user.id,
-        profile_id: spendingProfile.id,
-        category_id: input.category_id ?? existing?.category_id ?? "",
-        year: input.year ?? existing?.year ?? new Date().getFullYear(),
-        month: input.month ?? existing?.month ?? new Date().getMonth() + 1,
-        amount: input.amount ?? existing?.amount ?? 0,
-        deleted_at: null,
-        created_at: existing?.created_at ?? nowIso(),
-        updated_at: nowIso(),
-      };
+      // Lê o armazenamento local (inclui linhas apagadas): o banco tem unique (categoria, ano, mês).
+      const rows = await getAllLocal("budgets");
+      const today = new Date();
+      const record = buildBudgetRecord(rows, input, {
+        userId: user.id,
+        profileId: spendingProfile.id,
+        now: nowIso(),
+        newId,
+        defaultYear: today.getFullYear(),
+        defaultMonth: today.getMonth() + 1,
+      });
       await persist("budgets", record);
-      setBudgets((prev) => [...prev.filter((b) => b.id !== id), record]);
+      setBudgets((prev) => [...prev.filter((b) => b.id !== record.id), record]);
       return record;
     },
-    [user, spendingProfile, budgets],
+    [user, spendingProfile],
   );
 
   const removeBudget = useCallback(
