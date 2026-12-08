@@ -71,6 +71,7 @@ describe("SyncEngine.flushPending", () => {
   });
 
   it("se o envio falha, o item continua na fila e a contagem o reflete", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
     store.queue = [m("ok", "a"), m("ruim", "a"), m("depois", "a")];
     store.failIds.add("ruim");
     expect(await syncEngine.flushPending()).toBe(2);
