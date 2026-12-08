@@ -1,4 +1,5 @@
 import { openDB, type DBSchema, type IDBPDatabase } from "idb";
+import { ownedBy } from "@/lib/queue";
 import type {
   Account,
   Budget,
@@ -123,6 +124,25 @@ export async function clearAllLocal(): Promise<void> {
   );
 }
 
+/** Limpa tudo o que é dado da conta, MAS preserva a fila de envio (lançamentos ainda não enviados não podem se perder). */
+export async function clearLocalExceptQueue(): Promise<void> {
+  const db = await getDb();
+  await Promise.all(
+    [
+      "accounts",
+      "categories",
+      "tags",
+      "transactions",
+      "budgets",
+      "goals",
+      "improvement_projects",
+      "recurring_transactions",
+      "spending_profiles",
+      "meta",
+    ].map((s) => db.clear(s as never)),
+  );
+}
+
 export async function enqueueMutation(m: QueuedMutation): Promise<void> {
   const db = await getDb();
   await db.put("mutation_queue", m);
@@ -131,6 +151,11 @@ export async function enqueueMutation(m: QueuedMutation): Promise<void> {
 export async function getQueue(): Promise<QueuedMutation[]> {
   const db = await getDb();
   return db.getAll("mutation_queue");
+}
+
+/** Fila só da pessoa informada. */
+export async function getQueueFor(userId: string): Promise<QueuedMutation[]> {
+  return ownedBy(await getQueue(), userId);
 }
 
 export async function removeFromQueue(queueId: string): Promise<void> {

@@ -45,7 +45,8 @@ export function AppShell() {
   const location = useLocation();
   const { loading } = useData();
   const { user, signOut } = useAuth();
-  const onIdle = useCallback(() => void signOut(), [signOut]);
+  // Inatividade: sai sem apagar a fila de envio (o que não foi enviado é reenviado no próximo login).
+  const onIdle = useCallback(() => void signOut({ force: true }), [signOut]);
   useIdleSignOut(onIdle);
   const name = (user?.user_metadata?.display_name as string | undefined) ?? user?.email?.split("@")[0] ?? "";
 

@@ -1,8 +1,9 @@
-import { Link, useNavigate } from "react-router-dom";
-import { ChevronRight, BookOpen, FolderKanban, Flag, Landmark, LogOut, Settings, ShieldCheck, Tags, UserRound, Wrench, type LucideIcon } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ChevronRight, BookOpen, FolderKanban, Flag, Landmark, Settings, ShieldCheck, Tags, UserRound, Wrench, type LucideIcon } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { SyncBadge } from "@/components/layout/SyncBadge";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { SignOutButton } from "@/components/layout/SignOutButton";
 
 const GROUPS: { label: string; items: { to: string; label: string; hint: string; icon: LucideIcon }[] }[] = [
   { label: "Objetivos e análise", items: [
@@ -23,8 +24,7 @@ const GROUPS: { label: string; items: { to: string; label: string; hint: string;
 ];
 
 export function MorePage() {
-  const { signOut, user } = useAuth();
-  const navigate = useNavigate();
+  const { user } = useAuth();
 
   return (
     <div className="stack">
@@ -52,9 +52,7 @@ export function MorePage() {
         <div style={{ fontWeight: 500, marginTop: 4, overflowWrap: "anywhere" }}>{user?.email}</div>
       </section>
 
-      <button className="btn btn--danger btn--block" onClick={async () => { await signOut(); navigate("/login", { replace: true }); }}>
-        <LogOut size={16} /> Sair da conta
-      </button>
+      <SignOutButton />
     </div>
   );
 }

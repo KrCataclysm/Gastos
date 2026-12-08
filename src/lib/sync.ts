@@ -1,5 +1,5 @@
 import { supabase } from "@/lib/supabase";
-import { enqueueMutation, getMeta, getQueue, putLocal, removeFromQueue, setMeta } from "@/lib/db";
+import { enqueueMutation, getMeta, getQueueFor, putLocal, removeFromQueue, setMeta } from "@/lib/db";
 import type { QueuedMutation, SyncStatus, SyncTable } from "@/types";
 
 const SYNCABLE_TABLES: SyncTable[] = [
@@ -23,6 +23,7 @@ class SyncEngine {
   private onRemoteChange: (() => void) | null = null;
   private timer: ReturnType<typeof setInterval> | null = null;
   private syncing = false;
+  private inflight: Promise<void> | null = null;
 
   init(userId: string, onRemoteChange: () => void) {
     this.userId = userId;
@@ -73,25 +74,47 @@ class SyncEngine {
       this.setStatus("offline");
       return;
     }
-    const userId = this.userId;
-    this.syncing = true;
-    this.setStatus("syncing");
-    try {
-      await this.flushQueue();
-      await this.pullAll(userId);
-      this.setStatus("idle");
-    } catch (err) {
-      // Saiu da conta (ou trocou de usuário) no meio da sincronização: não é erro.
-      if (this.userId !== userId) return;
-      console.error("[sync] falhou", err);
-      this.setStatus(navigator.onLine ? "error" : "offline");
-    } finally {
-      this.syncing = false;
-    }
+    await this.run(this.userId, false);
   }
 
-  private async flushQueue() {
-    const queue = await getQueue();
+  /**
+   * Usado antes de sair da conta: espera a sincronização em andamento, tenta enviar a fila
+   * (sem puxar dados) e devolve quantos itens DESTA pessoa continuam pendentes.
+   * Se estiver offline ou o envio falhar, os itens simplesmente permanecem na fila.
+   */
+  async flushPending(): Promise<number> {
+    const userId = this.userId;
+    if (!userId) return 0;
+    await this.inflight;
+    if (this.userId === userId && navigator.onLine && !this.syncing) await this.run(userId, true);
+    return (await getQueueFor(userId)).length;
+  }
+
+  private run(userId: string, flushOnly: boolean): Promise<void> {
+    this.syncing = true;
+    this.setStatus("syncing");
+    const job = (async () => {
+      try {
+        await this.flushQueue(userId);
+        if (!flushOnly) await this.pullAll(userId);
+        this.setStatus("idle");
+      } catch (err) {
+        // Saiu da conta (ou trocou de usuário) no meio da sincronização: não é erro.
+        if (this.userId !== userId) return;
+        console.error("[sync] falhou", err);
+        this.setStatus(navigator.onLine ? "error" : "offline");
+      } finally {
+        this.syncing = false;
+        this.inflight = null;
+      }
+    })();
+    this.inflight = job;
+    return job;
+  }
+
+  private async flushQueue(userId: string) {
+    // Só os itens desta pessoa: a fila preservada de outra conta não é reenviada (a RLS recusaria e travaria tudo).
+    const queue = await getQueueFor(userId);
     for (const m of queue.sort((a, b) => a.created_at.localeCompare(b.created_at))) {
       const { queue_id, table, op, record, tag_ids } = m;
       if (op === "delete") {

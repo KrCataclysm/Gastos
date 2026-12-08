@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { SignOutButton } from "@/components/layout/SignOutButton";
 import { useNavigate } from "react-router-dom";
-import { Download, KeyRound, LogOut, Save, ShieldCheck, Trash2 } from "lucide-react";
+import { Download, KeyRound, Save, ShieldCheck, Trash2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { PasswordStrength } from "@/components/ui/PasswordStrength";
 import { checkPassword } from "@/lib/password";
@@ -22,7 +23,7 @@ const EMOJIS = ["", "🎓", "📚", "☕", "🚀", "🦉", "🐱", "🌱", "💡
 const COLORS = CHOICE_COLORS;
 
 export function ProfilePage() {
-  const { user, signOut, deleteAccount, updatePassword, updateDisplayName } = useAuth();
+  const { user, deleteAccount, updatePassword, updateDisplayName } = useAuth();
   const data = useData();
   const navigate = useNavigate();
   const toast = useToast();
@@ -244,9 +245,7 @@ export function ProfilePage() {
         )}
       </div>
 
-      <button className="btn btn--danger btn--block" onClick={async () => { await signOut(); navigate("/login", { replace: true }); }}>
-        <LogOut size={16} /> Sair da conta
-      </button>
+      <SignOutButton />
     </div>
   );
 }
