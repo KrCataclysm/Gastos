@@ -4,6 +4,7 @@ import { Receipt } from "lucide-react";
 import { useData } from "@/contexts/DataContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { SyncBadge } from "@/components/layout/SyncBadge";
+import { TodayReminder } from "@/components/layout/TodayReminder";
 import { TransactionForm } from "@/components/transactions/TransactionForm";
 import { Ledger } from "@/components/transactions/Ledger";
 import { MonthlyBars } from "@/components/charts/MonthlyBars";
@@ -69,6 +70,8 @@ export function DashboardPage() {
       <PageHeader eyebrow={monthLabel(year, month)} title={`${greeting(now)}${displayName ? `, ${displayName}` : ""}`}>
         <SyncBadge />
       </PageHeader>
+
+      <TodayReminder onAdd={() => setShowForm(true)} />
 
       <section className="kpi-strip" aria-label="Resumo do mês">
         <div className="kpi">

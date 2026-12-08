@@ -1,7 +1,9 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
-import { clearAllLocal } from "@/lib/db";
+import { clearAllLocal, clearLocalExceptQueue, getQueueFor } from "@/lib/db";
+import { syncEngine } from "@/lib/sync";
+import { runSignOut, type SignOutResult } from "@/lib/signout";
 import { PRIVACY_VERSION } from "@/brand";
 
 interface AuthResult {
@@ -16,7 +18,8 @@ interface AuthContextValue {
   loading: boolean;
   signUp: (email: string, password: string, displayName: string) => Promise<AuthResult>;
   signIn: (email: string, password: string) => Promise<AuthResult>;
-  signOut: () => Promise<void>;
+  /** Envia a fila antes de sair. Com itens pendentes e sem `force`, não sai e devolve `signedOut: false`. */
+  signOut: (opts?: { force?: boolean }) => Promise<SignOutResult>;
   /** Exclui a conta e todos os dados (LGPD art. 18, VI). */
   deleteAccount: () => Promise<AuthResult>;
   resetPassword: (email: string) => Promise<AuthResult>;
@@ -77,9 +80,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         return error ? { error: translateError(error.message) } : {};
       },
-      async signOut() {
-        await supabase.auth.signOut();
-        await clearAllLocal();
+      async signOut(opts) {
+        const uid = session?.user.id;
+        return runSignOut(
+          {
+            flush: () => syncEngine.flushPending(),
+            peek: async () => (uid ? (await getQueueFor(uid)).length : 0),
+            remoteSignOut: () => supabase.auth.signOut(),
+            clearLocal: clearLocalExceptQueue,
+          },
+          opts?.force ?? false,
+        );
       },
       async deleteAccount() {
         const { error } = await supabase.rpc("delete_my_account");
