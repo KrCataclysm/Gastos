@@ -1,4 +1,7 @@
-import { LogOut, Moon, Sun } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Bell, LogOut, Moon, Sun } from "lucide-react";
+import { disablePush, enablePush, getPushState, type PushState } from "@/lib/push";
+import { useToast } from "@/components/ui/Toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { ACCENT_PRESETS, FONT_OPTIONS, useTheme } from "@/contexts/ThemeContext";
 import { useNavigate } from "react-router-dom";
@@ -7,6 +10,29 @@ export function SettingsPage() {
   const { theme, setMode, setAccentColor, setFontFamily, setRadius } = useTheme();
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
+  const toast = useToast();
+  const [push, setPush] = useState<PushState>("unsupported");
+  const [pushBusy, setPushBusy] = useState(false);
+
+  useEffect(() => {
+    getPushState().then(setPush).catch(() => setPush("unsupported"));
+  }, []);
+
+  async function togglePush() {
+    if (!user) return;
+    setPushBusy(true);
+    try {
+      if (push === "on") await disablePush();
+      else await enablePush(user.id);
+      setPush(await getPushState());
+      toast.show(push === "on" ? "Lembretes desativados" : "Lembretes ativados", "success");
+    } catch (e) {
+      toast.show(e instanceof Error ? e.message : "Não foi possível alterar os lembretes.", "error");
+      setPush(await getPushState());
+    } finally {
+      setPushBusy(false);
+    }
+  }
 
   async function handleSignOut() {
     await signOut();
@@ -22,6 +48,21 @@ export function SettingsPage() {
       <div className="card">
         <h3 style={{ fontSize: 15, fontWeight: 700, marginBottom: 12 }}>Conta</h3>
         <div className="text-muted" style={{ fontSize: 14 }}>{user?.email}</div>
+      </div>
+
+      <div className="card">
+        <h3 style={{ fontSize: 15, fontWeight: 700, marginBottom: 8 }}>Lembretes de contas</h3>
+        <div className="text-muted" style={{ fontSize: 13, marginBottom: 12 }}>
+          {push === "needs-install" && "No iPhone: toque em Compartilhar → Adicionar à Tela de Início, abra o app por lá e volte aqui."}
+          {push === "denied" && "Notificações bloqueadas. Libere em Ajustes do iPhone → Notificações → Gastos."}
+          {push === "unsupported" && "Este aparelho ou navegador não suporta notificações."}
+          {(push === "off" || push === "on") && "Aviso todo dia às 8h das contas atrasadas ou que vencem em até 3 dias."}
+        </div>
+        {(push === "off" || push === "on") && (
+          <button className={`btn btn--block${push === "on" ? "" : " btn--primary"}`} disabled={pushBusy} onClick={togglePush}>
+            <Bell size={16} /> {push === "on" ? "Desativar lembretes" : "Ativar lembretes"}
+          </button>
+        )}
       </div>
 
       <div className="card">

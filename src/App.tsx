@@ -15,6 +15,7 @@ import { AccountsPage } from "@/pages/AccountsPage";
 import { BudgetPage } from "@/pages/BudgetPage";
 import { SettingsPage } from "@/pages/SettingsPage";
 import { MorePage } from "@/pages/MorePage";
+import { BillsPage } from "@/pages/BillsPage";
 
 const DashboardPage = lazy(() => import("@/pages/DashboardPage").then((m) => ({ default: m.DashboardPage })));
 const ReportsPage = lazy(() => import("@/pages/ReportsPage").then((m) => ({ default: m.ReportsPage })));
@@ -71,6 +72,7 @@ function Router() {
             </Suspense>
           }
         />
+        <Route path="/contas-do-mes" element={<BillsPage />} />
         <Route path="/lancamentos" element={<TransactionsPage />} />
         <Route path="/categorias" element={<CategoriesPage />} />
         <Route path="/contas" element={<AccountsPage />} />

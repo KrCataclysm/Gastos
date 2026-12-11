@@ -44,6 +44,7 @@ export default defineConfig({
         categories: ["finance", "productivity"],
       },
       workbox: {
+        importScripts: ["push-sw.js"],
         globPatterns: ["**/*.{js,css,html,woff2,png,svg,ico}"],
         navigateFallback: `${base}index.html`,
         runtimeCaching: [

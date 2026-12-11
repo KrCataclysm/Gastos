@@ -17,6 +17,7 @@ concurrency:
 env:
   VITE_SUPABASE_URL: https://khizjnhphngxbzveiguv.supabase.co
   VITE_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtoaXpqbmhwaG5neGJ6dmVpZ3V2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMzODk3NTAsImV4cCI6MjA5ODk2NTc1MH0.ZB8PD5XzjGEu0pbgCZSkX424u_IafcdZKdq2ILMS7sE
+  VITE_VAPID_PUBLIC_KEY: ${{ vars.VITE_VAPID_PUBLIC_KEY }}
 
 jobs:
   deploy:
